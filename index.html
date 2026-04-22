@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sin Pau</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0810;
+    --rose: #e8829a;
+    --rose-soft: #c96080;
+    --text: #f5eef8;
+    --muted: #9880a8;
+    --card-bg: rgba(255,255,255,0.045);
+    --card-border: rgba(232,130,154,0.2);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Raleway', sans-serif;
+    overflow-x: hidden;
+  }
+
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 60% at 15% 85%, rgba(200,60,100,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 45% at 85% 15%, rgba(120,60,160,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(60,10,80,0.6) 0%, transparent 80%);
+  }
+  .noise {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+  .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute; border-radius: 50% 0 50% 0;
+    background: var(--rose); opacity: 0; animation: petal linear infinite;
+  }
+  @keyframes petal {
+    0%   { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+    8%   { opacity: 0.5; }
+    88%  { opacity: 0.2; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── PAGE LAYOUT: two sections, scroll ── */
+  .page {
+    position: relative; z-index: 1;
+  }
+
+  /* ── SECTION 1: Counter ── */
+  .section-counter {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1rem, 4vw, 2rem);
+    gap: 0;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: clamp(1.4rem, 4vw, 2.8rem);
+    animation: rise 1.8s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .eyebrow {
+    font-weight: 200;
+    font-size: clamp(0.48rem, 1.6vw, 0.58rem);
+    letter-spacing: clamp(0.2em, 3vw, 0.55em);
+    text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem;
+  }
+  .title {
+    font-family: 'Playfair Display', serif; font-weight: 400;
+    font-size: clamp(2.8rem, 12vw, 6rem); line-height: 1; color: var(--text);
+  }
+  .title em { font-style: italic; color: var(--rose); text-shadow: 0 0 40px rgba(232,130,154,0.4); }
+  .ornament { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin: 0.9rem 0 0.5rem; }
+  .ornament-line { width: clamp(24px,5vw,50px); height: 1px; background: linear-gradient(90deg, transparent, var(--rose-soft)); }
+  .ornament-line.rev { background: linear-gradient(90deg, var(--rose-soft), transparent); }
+  .ornament-heart { color: var(--rose); font-size: 0.85rem; animation: heartbeat 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(232,130,154,0.6)); }
+  .since { font-weight: 300; font-size: clamp(0.58rem,2.2vw,0.78rem); letter-spacing: clamp(0.12em,2vw,0.25em); color: #d0c0e0; text-transform: uppercase; }
+
+  /* CARDS */
+  .counter-grid {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: clamp(0.5rem,2vw,1rem); width: 100%; max-width: 580px;
+    animation: rise 2s cubic-bezier(.16,1,.3,1) forwards;
+    opacity: 0; animation-delay: 0.4s; animation-fill-mode: forwards;
+  }
+  .unit {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: clamp(14px,3vw,20px);
+    padding: clamp(0.9rem,2.5vw,1.8rem) clamp(0.7rem,2vw,1.6rem) clamp(0.7rem,2vw,1.4rem);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    position: relative; overflow: hidden; backdrop-filter: blur(12px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    flex: 1 1 70px; min-width: 64px; max-width: 110px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .unit::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,130,154,0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .unit:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(200,60,100,0.2), inset 0 1px 0 rgba(255,255,255,0.08); background: rgba(232,130,154,0.07); }
+  .unit.pulse { box-shadow: 0 0 30px rgba(232,130,154,0.25), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .num {
+    font-family: 'Playfair Display', serif; font-weight: 400;
+    font-size: clamp(1.7rem,6vw,3.8rem); line-height: 1; color: var(--text);
+    font-variant-numeric: tabular-nums; text-align: center;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .unit.pulse .num { color: var(--rose); text-shadow: 0 0 20px rgba(232,130,154,0.5); }
+  .label { font-size: clamp(0.4rem,1.3vw,0.5rem); font-weight: 300; letter-spacing: clamp(0.15em,2vw,0.4em); text-transform: uppercase; color: var(--muted); }
+
+  /* INLINE QUOTE */
+  .quote-inline {
+    margin-top: clamp(1.4rem,4vw,2.8rem);
+    text-align: center; padding: 0 0.5rem;
+    animation: rise 2.4s cubic-bezier(.16,1,.3,1) forwards;
+    opacity: 0; animation-delay: 0.8s; animation-fill-mode: forwards;
+  }
+  .quote-inline p {
+    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
+    font-size: clamp(0.8rem,3vw,1.15rem); color: #c0a8d8; letter-spacing: 0.04em; line-height: 1.9;
+  }
+  .heart-inline { display: inline-block; color: var(--rose); font-style: normal; animation: heartbeat 2.4s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(232,130,154,0.5)); margin: 0 0.3rem; }
+  .date-line { margin-top: 0.9rem; font-weight: 300; font-size: clamp(0.55rem,1.8vw,0.72rem); letter-spacing: clamp(0.1em,1.5vw,0.22em); color: #c8b4d8; text-transform: uppercase; }
+
+  /* SCROLL HINT */
+  .scroll-hint {
+    margin-top: clamp(1.8rem, 4vw, 3rem);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: rise 3s cubic-bezier(.16,1,.3,1) forwards;
+    opacity: 0; animation-delay: 1.4s; animation-fill-mode: forwards;
+    cursor: pointer;
+  }
+  .scroll-hint span {
+    font-size: 0.5rem; font-weight: 300; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .scroll-arrow {
+    width: 24px; height: 24px;
+    border-right: 1px solid var(--rose); border-bottom: 1px solid var(--rose);
+    transform: rotate(45deg);
+    animation: bounce-arrow 2s ease-in-out infinite;
+    opacity: 0.6;
+  }
+  @keyframes bounce-arrow { 0%,100%{transform:rotate(45deg) translateY(0);} 50%{transform:rotate(45deg) translateY(5px);} }
+
+  /* ── SECTION 2: Quotes ── */
+  .section-quotes {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: clamp(2rem,6vw,4rem) clamp(1rem,4vw,2rem);
+    position: relative;
+  }
+
+  .quotes-header {
+    text-align: center; margin-bottom: clamp(2rem,5vw,3.5rem);
+  }
+  .quotes-eyebrow {
+    font-size: clamp(0.45rem,1.5vw,0.55rem); font-weight: 200;
+    letter-spacing: 0.5em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem;
+  }
+  .quotes-title {
+    font-family: 'Playfair Display', serif; font-weight: 400;
+    font-size: clamp(1.6rem,5vw,3rem); color: var(--text); line-height: 1.2;
+  }
+  .quotes-title em { font-style: italic; color: var(--rose); }
+
+  /* CAROUSEL */
+  .carousel-wrap {
+    width: 100%; max-width: 720px; position: relative;
+  }
+
+  .quote-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: clamp(16px,3vw,24px);
+    padding: clamp(1.8rem,5vw,3rem) clamp(1.5rem,4vw,2.5rem);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative; overflow: hidden;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    min-height: clamp(180px, 30vw, 240px);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .quote-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,130,154,0.5), transparent);
+  }
+  .quote-card.fade-out { opacity: 0; transform: translateY(10px); }
+  .quote-card.fade-in  { opacity: 1; transform: translateY(0); }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem,8vw,5rem); line-height: 0.6;
+    color: var(--rose); opacity: 0.3;
+    margin-bottom: 0.5rem; display: block;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
+    font-size: clamp(1rem,3vw,1.35rem); line-height: 1.75;
+    color: #e8dff4; letter-spacing: 0.02em;
+    flex: 1; display: flex; align-items: center;
+  }
+  .quote-author {
+    margin-top: clamp(1.2rem,3vw,1.8rem);
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .author-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232,130,154,0.3), transparent); }
+  .author-name {
+    font-size: clamp(0.6rem,1.8vw,0.72rem); font-weight: 300;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--rose); white-space: nowrap;
+  }
+
+  /* NAV dots */
+  .carousel-nav {
+    display: flex; justify-content: center; align-items: center;
+    gap: 0.6rem; margin-top: clamp(1.5rem,3vw,2rem);
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); cursor: pointer;
+    transition: background 0.3s, transform 0.3s, width 0.3s;
+  }
+  .dot.active { background: var(--rose); width: 20px; border-radius: 3px; transform: scale(1.1); }
+
+  /* Arrow buttons */
+  .carousel-arrows {
+    display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem;
+  }
+  .arr-btn {
+    width: clamp(36px,8vw,44px); height: clamp(36px,8vw,44px);
+    border-radius: 50%; border: 1px solid var(--card-border);
+    background: var(--card-bg); color: var(--rose);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; backdrop-filter: blur(8px);
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    font-size: 1rem;
+  }
+  .arr-btn:hover { background: rgba(232,130,154,0.12); border-color: var(--rose); transform: scale(1.08); }
+
+  /* Auto-progress bar */
+  .progress-bar {
+    width: 100%; height: 2px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 1px; margin-top: 1rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--rose-soft), var(--rose));
+    border-radius: 1px;
+    transition: width linear;
+  }
+
+  /* BACK link */
+  .back-top {
+    margin-top: clamp(2rem,5vw,3rem);
+    display: flex; align-items: center; gap: 0.5rem;
+    cursor: pointer; opacity: 0.5;
+    transition: opacity 0.2s;
+    font-size: clamp(0.55rem,1.8vw,0.65rem); font-weight: 300;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+  }
+  .back-top:hover { opacity: 1; }
+  .back-arrow { font-size: 0.8rem; }
+
+  /* Animations */
+  @keyframes rise { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes heartbeat { 0%,100%{transform:scale(1);} 15%{transform:scale(1.25);} 30%{transform:scale(1);} 45%{transform:scale(1.18);} 60%{transform:scale(1);} }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="noise"></div>
+<div class="particles" id="particles"></div>
+
+<div class="page">
+
+  <!-- ── SECTION 1: COUNTER ── -->
+  <section class="section-counter" id="sec-counter">
+    <div class="header">
+      <div class="eyebrow">contador de ausencia</div>
+      <div class="title">Sin <em>Pau</em></div>
+      <div class="ornament">
+        <div class="ornament-line"></div>
+        <span class="ornament-heart">♡</span>
+        <div class="ornament-line rev"></div>
+      </div>
+      <div class="since">desde el último momento juntos</div>
+    </div>
+
+    <div class="counter-grid">
+      <div class="unit" id="u-months"><div class="num" id="months">00</div><div class="label">meses</div></div>
+      <div class="unit" id="u-days"><div class="num" id="days">00</div><div class="label">días</div></div>
+      <div class="unit" id="u-hours"><div class="num" id="hours">00</div><div class="label">horas</div></div>
+      <div class="unit" id="u-mins"><div class="num" id="mins">00</div><div class="label">minutos</div></div>
+      <div class="unit" id="u-secs"><div class="num" id="secs">00</div><div class="label">segundos</div></div>
+    </div>
+
+    <div class="quote-inline">
+      <p>cada segundo que pasa<span class="heart-inline">♡</span>lleva consigo un recuerdo tuyo</p>
+      <div class="date-line">Sábado 20 de diciembre · 7:00 pm · último instante</div>
+    </div>
+
+    <div class="scroll-hint" onclick="document.getElementById('sec-quotes').scrollIntoView({behavior:'smooth'})">
+      <span>frases de amor</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: QUOTES ── -->
+  <section class="section-quotes" id="sec-quotes">
+    <div class="quotes-header">
+      <div class="quotes-eyebrow">palabras que resuenan</div>
+      <div class="quotes-title">Lo que el amor <em>inspira</em></div>
+    </div>
+
+    <div class="carousel-wrap">
+      <div class="quote-card fade-in" id="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text" id="quote-text"></div>
+        <div class="quote-author">
+          <div class="author-line"></div>
+          <div class="author-name" id="quote-author"></div>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="carousel-nav" id="carousel-nav"></div>
+
+      <div class="carousel-arrows">
+        <button class="arr-btn" id="btn-prev" aria-label="anterior">←</button>
+        <button class="arr-btn" id="btn-next" aria-label="siguiente">→</button>
+      </div>
+    </div>
+
+    <div class="back-top" onclick="document.getElementById('sec-counter').scrollIntoView({behavior:'smooth'})">
+      <span class="back-arrow">↑</span>
+      <span>volver al contador</span>
+    </div>
+  </section>
+
+</div><!-- .page -->
+
+<script>
+  /* ── COUNTER ── */
+  const SINCE = new Date(2025, 11, 20, 19, 0, 0);
+  const $months = document.getElementById('months');
+  const $days   = document.getElementById('days');
+  const $hours  = document.getElementById('hours');
+  const $mins   = document.getElementById('mins');
+  const $secs   = document.getElementById('secs');
+  const uSecs   = document.getElementById('u-secs');
+  function pad(n) { return String(Math.floor(n)).padStart(2,'0'); }
+  let prevSec = -1;
+  function tick() {
+    const now  = new Date();
+    const diff = Math.max(0, Math.floor((now - SINCE) / 1000));
+    let months = (now.getFullYear()-SINCE.getFullYear())*12+(now.getMonth()-SINCE.getMonth());
+    if (now.getDate()<SINCE.getDate()) months=Math.max(0,months-1);
+    const ma=new Date(SINCE); ma.setMonth(ma.getMonth()+months);
+    const remainDays=Math.floor((now-ma)/86400000);
+    const hours=Math.floor((diff%86400)/3600);
+    const mins=Math.floor((diff%3600)/60);
+    const secs=diff%60;
+    $months.textContent=pad(months); $days.textContent=pad(remainDays);
+    $hours.textContent=pad(hours); $mins.textContent=pad(mins); $secs.textContent=pad(secs);
+    if(secs!==prevSec){uSecs.classList.add('pulse');setTimeout(()=>uSecs.classList.remove('pulse'),300);prevSec=secs;}
+  }
+  tick(); setInterval(tick,250);
+
+  /* ── PARTICLES ── */
+  const container=document.getElementById('particles');
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');p.className='particle';
+    const size=3+Math.random()*5;
+    p.style.cssText=`left:${Math.random()*100}vw;width:${size}px;height:${size*0.7}px;animation-duration:${10+Math.random()*16}s;animation-delay:${Math.random()*15}s;opacity:0;background:hsl(${340+Math.random()*20},70%,${60+Math.random()*20}%);`;
+    container.appendChild(p);
+  }
+
+  /* ── QUOTES CAROUSEL ── */
+  const QUOTES = [
+    { text: "Te amo no solo por lo que eres, sino por lo que soy cuando estoy contigo.", author: "Roy Croft" },
+    { text: "El amor no se mira, se siente. Y cuando se siente, no hace falta ninguna explicación.", author: "Gabriel García Márquez" },
+    { text: "En un mar de personas, mis ojos siempre te buscarán a ti.", author: "Anónimo" },
+    { text: "Amar a alguien es desearle la vida.", author: "Albert Camus" },
+    { text: "La distancia no es para los cobardes. Es para quienes aman de verdad.", author: "Anónimo" },
+    { text: "Donde me lleva el corazón, ahí estás tú.", author: "Susanna Tamaro" },
+    { text: "El amor es la única fuerza capaz de transformar a un enemigo en amigo.", author: "Martin Luther King Jr." },
+    { text: "Eres mi lugar favorito en el mundo entero.", author: "Anónimo" },
+    { text: "Amarte fue lo más fácil que hice en mi vida.", author: "Anónimo" },
+    { text: "El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección.", author: "Antoine de Saint-Exupéry" },
+    { text: "Quería decirte que sin ti mi vida carecería de sentido.", author: "Nicholas Sparks" },
+    { text: "El amor que no crece muere.", author: "Khalil Gibran" },
+    { text: "Cada vez que te veo me enamoro de nuevo.", author: "Anónimo" },
+    { text: "Si supieras cuánto pienso en ti, sonreirías sin parar.", author: "Anónimo" },
+    { text: "Eres la persona que más quiero en el mundo, sin importar nada.", author: "Anónimo" },
+  ];
+
+  let current = 0;
+  let autoTimer = null;
+  const DURATION = 6000; // ms per quote
+
+  const card       = document.getElementById('quote-card');
+  const qText      = document.getElementById('quote-text');
+  const qAuthor    = document.getElementById('quote-author');
+  const nav        = document.getElementById('carousel-nav');
+  const fill       = document.getElementById('progress-fill');
+  const btnPrev    = document.getElementById('btn-prev');
+  const btnNext    = document.getElementById('btn-next');
+
+  // Build dots
+  QUOTES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.addEventListener('click', () => goTo(i));
+    nav.appendChild(d);
+  });
+
+  function setDots(idx) {
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+  }
+
+  function setQuote(idx, dir=1) {
+    card.classList.remove('fade-in');
+    card.classList.add('fade-out');
+    setTimeout(() => {
+      qText.textContent   = QUOTES[idx].text;
+      qAuthor.textContent = QUOTES[idx].author;
+      setDots(idx);
+      card.classList.remove('fade-out');
+      card.classList.add('fade-in');
+    }, 350);
+  }
+
+  function startProgress() {
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fill.style.transition = `width ${DURATION}ms linear`;
+        fill.style.width = '100%';
+      });
+    });
+  }
+
+  function goTo(idx) {
+    current = (idx + QUOTES.length) % QUOTES.length;
+    setQuote(current);
+    clearInterval(autoTimer);
+    startProgress();
+    autoTimer = setInterval(next, DURATION);
+  }
+
+  function next() { goTo((current + 1) % QUOTES.length); }
+  function prev() { goTo((current - 1 + QUOTES.length) % QUOTES.length); }
+
+  btnNext.addEventListener('click', next);
+  btnPrev.addEventListener('click', prev);
+
+  // Swipe support
+  let touchStartX = 0;
+  card.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive:true});
+  card.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+  });
+
+  // Init
+  setQuote(0);
+  startProgress();
+  autoTimer = setInterval(next, DURATION);
+</script>
+</body>
+</html>
